@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EME",
+    "MGM",
+    "EME"
+  ],
+  "key": {
+    "E": "minecraft:packed_mud",
+    "M": "minecraft:diamond",
+    "G": "minecraft:goat_horn"
+  },
+  "result": {
+    "id": "hoernermod:earth_horn",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "hoernermod",
+  "version": "${version}",
+  "name": "Hörner-Mod",
+  "description": "Drei mächtige Ziegenhörner: Sturm, Schallknall und Erdbrocken.",
+  "environment": "*",
+  "icon": "assets/hoernermod/icon.png",
+  "entrypoints": { "main": ["de.hoernermod.HoernerMod"] },
+  "mixins": ["hoernermod.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
