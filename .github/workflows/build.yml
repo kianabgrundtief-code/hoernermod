@@ -13,6 +13,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Projekt suchen
+        id: projekt
+        run: |
+          if ! find . -name settings.gradle | grep -q . ; then
+            find . -name '*.zip' -exec unzip -oq {} -d entpackt \;
+          fi
+          datei=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$datei" ]; then
+            echo "::error::settings.gradle fehlt. Bitte die Projektdateien hochladen."
+            exit 1
+          fi
+          ordner=$(dirname "$datei")
+          if [ ! -f "$ordner/src/main/java/de/hoernermod/HoernerMod.java" ]; then
+            echo "::error::Der Ordner src fehlt oder ist unvollstaendig."
+            exit 1
+          fi
+          echo "ordner=$ordner" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -24,9 +42,10 @@ jobs:
           cache-provider: basic
 
       - run: gradle build --no-daemon --stacktrace
+        working-directory: ${{ steps.projekt.outputs.ordner }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: hoernermod
-          path: build/libs/*.jar
+          path: ${{ steps.projekt.outputs.ordner }}/build/libs/*.jar
           if-no-files-found: error
