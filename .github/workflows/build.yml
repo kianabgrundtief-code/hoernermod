@@ -9,14 +9,31 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - name: ZIP entpacken
-        run: unzip -q "$(ls immersive-horns*.zip | sort -V | tail -n 1)" -d work
-      - name: Mod bauen
-        working-directory: work
+      - name: Mod suchen
         run: |
+          mkdir work
+          ZIP=$(find . -iname '*hoerner*.zip' -o -iname '*horns*.zip' | sort -V | tail -n 1)
+          if [ -n "$ZIP" ]; then
+            unzip -q "$ZIP" -d work
+          else
+            SRC=$(find . -name ImmersiveHorns.java | head -n 1)
+            if [ -n "$SRC" ]; then cp -r "${SRC%/src/main/java/*}/." work/; fi
+          fi
+          DIR=$(dirname "$(find work -name build.gradle | head -n 1)")
+          if [ ! -f "$DIR/gradlew" ]; then
+            echo "Mod nicht vollstaendig gefunden. Das liegt im Repository:"
+            find . -not -path './.git/*' -not -path './work*'
+            exit 1
+          fi
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+      - name: Mod bauen
+        run: |
+          cd "$DIR"
           chmod +x ./gradlew
           ./gradlew build
+          mkdir -p "$GITHUB_WORKSPACE/jar"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/jar/"
       - uses: actions/upload-artifact@v7
         with:
           name: immersive-horns-jar
-          path: work/build/libs/
+          path: jar/
